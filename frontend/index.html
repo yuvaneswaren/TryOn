@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" /><title>Realistic Virtual Try-On</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; background: #f4f4f9; display: grid; place-content: center; }
+        .container { max-width: 900px; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+        .controls { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; }
+        input, select, button { padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem; }
+        button { background: #007aff; color: white; cursor: pointer; border: none; font-weight: 500; }
+        #preview-area { text-align: center; }
+        img { max-width: 100%; margin-top: 1rem; border-radius: 8px; }
+        #spinner { display: none; margin: 3rem auto; width: 50px; height: 50px; border: 5px solid #e3e3e3; border-top-color: #007aff; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Realistic Virtual Try-On</h2>
+    <div class="controls">
+        <input id="file" type="file" accept="image/*">
+        <select id="product">
+            <option value="shirt">Shirt</option>
+            <option value="tank-top">Tank Top</option>
+            </select>
+        <button id="try">Try On</button>
+    </div>
+    <div id="preview-area">
+        <div id="spinner"></div>
+        <img id="preview" src="" alt="Try-on preview will appear here">
+    </div>
+</div>
+<script>
+    const tryBtn = document.getElementById('try'), previewImg = document.getElementById('preview'), spinner = document.getElementById('spinner');
+    tryBtn.onclick = async () => {
+        const file = document.getElementById('file').files[0], product = document.getElementById('product').value;
+        if (!file) { return alert('Please select an image.'); }
+        previewImg.style.display = 'none'; spinner.style.display = 'block';
+        const formData = new FormData();
+        formData.append('file', file); formData.append('product_type', product);
+        try {
+            const res = await fetch('http://localhost:8000/tryon', { method: 'POST', body: formData });
+            if (!res.ok) throw new Error((await res.json()).error || 'Server error');
+            previewImg.src = URL.createObjectURL(await res.blob());
+        } catch (e) { alert(`Error: ${e.message}`); } 
+        finally { spinner.style.display = 'none'; previewImg.style.display = 'block'; }
+    };
+</script>
+</body>
+</html>

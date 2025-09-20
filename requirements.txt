@@ -1,0 +1,20 @@
+# tryon-project/requirements.txt
+
+# Core web and utility libraries
+fastapi
+uvicorn[standard]
+python-multipart
+requests
+numpy
+pillow
+
+# Computer Vision and Image Processing
+mediapipe
+opencv-python-headless
+rembg
+scikit-image
+onnxruntime
+
+# Machine Learning (Install PyTorch separately for GPU)
+torch
+torchvision
